@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>Products</h1>
+{% for p in products %}<div class="row"><span>{{ p.name }}</span><b>{{ birr(p.price) }}</b>
+{% if g.user %}<form method="post" action="/cart/{{ p.id }}"><input type="hidden" name="csrf" value="{{ csrf() }}">
+<input type="number" name="qty" value="1" min="1" max="20" aria-label="Quantity"><button>Add to cart</button></form>{% endif %}</div>
+{% else %}<p>No products yet.</p>{% endfor %}{% endblock %}

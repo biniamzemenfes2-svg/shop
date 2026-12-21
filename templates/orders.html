@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>{{ "Order" if items else "My orders" }}</h1>
+{% for o in orders %}<div class="row"><a href="/orders/{{ o.id }}">Order #{{ o.id }}</a><span>{{ o.created }}</span><b>{{ birr(o.total) }}</b></div>
+{% else %}<p>No orders yet.</p>{% endfor %}
+{% for i in items %}<div class="row"><span>{{ i.name }} × {{ i.qty }}</span><b>{{ birr(i.price*i.qty) }}</b></div>{% endfor %}{% endblock %}
