@@ -1,6 +1,21 @@
 # Gebeya Shop: Secure E-Commerce System (Group 9)
 Academic prototype with simulated checkout. Use fictional data only.
 
+## Features
+- Register, log in and log out
+- Product list and shopping cart
+- Simulated checkout and order history
+- Admin page for managing products
+
+## Security controls
+- Passwords are stored as hashes, not plain text
+- Parameterized SQL queries to prevent SQL injection
+- CSRF tokens on POST requests
+- Customers can see only their own orders
+- Only admins can open the admin page
+- Login is limited after 5 failed attempts
+- Prices come from the database, not from the user
+
 ## Run
     python -m venv .venv
     source .venv/bin/activate        # Windows: .venv\Scripts\activate
