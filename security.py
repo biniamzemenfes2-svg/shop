@@ -4,8 +4,7 @@ from core import *
 def guard():
     g.user = None
     if "uid" in session:
-        g.user = db().execute("SELECT * FROM users WHERE id=? AND session_version=?",
-                              (session["uid"], session.get("v"))).fetchone()
+        g.user = db().scalar(select(User).where(User.id == session["uid"], User.session_version == session.get("v")))
         if not g.user: session.clear()
     if request.method == "POST":
         sent, real = request.form.get("csrf", ""), session.get("csrf", "")
@@ -28,7 +27,7 @@ def login_required(f, role=None):
     @wraps(f)
     def wrapper(*a, **k):
         if not g.user: return redirect(url_for("login"))
-        if role and g.user["role"] != role:
+        if role and g.user.role != role:
             audit("access_denied", request.path); abort(403)
         return f(*a, **k)
     return wrapper
@@ -49,6 +48,6 @@ def error_page(e):
 for c in (400, 403, 404, 405, 413, 500): app.register_error_handler(c, error_page)
 
 def audit(event, detail=""):
-    uid = g.user["id"] if g.get("user") else None
-    db().execute("INSERT INTO audit(user_id,event,detail) VALUES(?,?,?)", (uid, event, str(detail)[:200]))
+    uid = g.user.id if g.get("user") else None
+    db().add(Audit(user_id=uid, event=event, detail=str(detail)[:200]))
     db().commit()

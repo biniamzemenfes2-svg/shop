@@ -3,27 +3,36 @@ from security import *
 
 DUMMY = generate_password_hash("dummy-password")
 
+def too_many(key, window, limit):
+    now = time.time()
+    db().execute(delete(FailedLogin).where(FailedLogin.key == key, FailedLogin.at < now - window))
+    count = db().scalar(select(func.count()).select_from(FailedLogin).where(FailedLogin.key == key))
+    db().commit()
+    return count >= limit
+
+def record(key):
+    db().add(FailedLogin(key=key, at=time.time())); db().commit()
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        key, now = f"reg|{request.remote_addr}", time.time()
-        db().execute("DELETE FROM failed_logins WHERE key=? AND at<?", (key, now - 3600))
-        if db().execute("SELECT COUNT(*) FROM failed_logins WHERE key=?", (key,)).fetchone()[0] >= 5:
-            db().commit(); audit("register_blocked", request.remote_addr)
+        key = f"reg|{request.remote_addr}"
+        if too_many(key, 3600, 5):
+            audit("register_blocked", request.remote_addr)
             flash("Too many registration attempts. Try again later.")
             return render_template("auth.html", title="Register"), 429
-        db().execute("INSERT INTO failed_logins VALUES(?,?)", (key, now)); db().commit()
+        record(key)
         email = request.form.get("email", "").strip().lower()
         pw = request.form.get("password", "")
         if "@" not in email or len(email) > 120 or not 10 <= len(pw) <= 128:
             flash("Enter a valid email and a password of 10 to 128 characters.")
         else:
             try:
-                db().execute("INSERT INTO users(email,password) VALUES(?,?)", (email, generate_password_hash(pw)))
-                db().commit()
+                db().add(User(email=email, password=generate_password_hash(pw))); db().commit()
                 audit("registered", email); flash("Account created. Log in.")
                 return redirect(url_for("login"))
-            except sqlite3.IntegrityError:
+            except IntegrityError:
+                db().rollback()
                 flash("That email cannot be registered.")
     return render_template("auth.html", title="Register")
 
@@ -31,29 +40,25 @@ def register():
 def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()[:120]
-        key, now = f"{request.remote_addr}|{email}", time.time()
-        db().execute("DELETE FROM failed_logins WHERE key=? AND at<?", (key, now - 300))
-        if db().execute("SELECT COUNT(*) FROM failed_logins WHERE key=?", (key,)).fetchone()[0] >= 5:
-            db().commit()
+        key = f"{request.remote_addr}|{email}"
+        if too_many(key, 300, 5):
             flash("Too many attempts. Try again in 5 minutes.")
             return render_template("auth.html", title="Log in"), 429
-        u = db().execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
-        ok = check_password_hash(u["password"] if u else DUMMY, request.form.get("password", "")[:128])
+        u = db().scalar(select(User).where(User.email == email))
+        ok = check_password_hash(u.password if u else DUMMY, request.form.get("password", "")[:128])
         if u and ok:
-            db().execute("DELETE FROM failed_logins WHERE key=?", (key,)); db().commit()
+            db().execute(delete(FailedLogin).where(FailedLogin.key == key)); db().commit()
             session.clear(); session.permanent = True
-            session.update(uid=u["id"], v=u["session_version"])
+            session.update(uid=u.id, v=u.session_version)
             g.user = u; audit("login_ok")
             return redirect(url_for("home"))
-        audit("login_failed", email)
-        db().execute("INSERT INTO failed_logins VALUES(?,?)", (key, now)); db().commit()
+        audit("login_failed", email); record(key)
         flash("Wrong email or password.")
     return render_template("auth.html", title="Log in")
 
 @app.post("/logout")
 @login_required
 def logout():
-    db().execute("UPDATE users SET session_version=session_version+1 WHERE id=?", (g.user["id"],)); db().commit()
+    g.user.session_version += 1; db().commit()
     audit("logout"); session.clear()
     return redirect(url_for("home"))
-

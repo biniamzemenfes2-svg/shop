@@ -2,20 +2,21 @@
 platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
 rootdir: /home/claude/shop
 plugins: platformdirs-4.13.0
-collecting ... collected 13 items
+collecting ... collected 14 items
 
 test_security.py::test_passwords_hashed PASSED                           [  7%]
-test_security.py::test_cookie_flags PASSED                               [ 15%]
-test_security.py::test_cookie_replay_after_logout PASSED                 [ 23%]
-test_security.py::test_customer_blocked_from_admin PASSED                [ 30%]
-test_security.py::test_order_ownership PASSED                            [ 38%]
-test_security.py::test_sql_injection_login PASSED                        [ 46%]
-test_security.py::test_price_and_quantity_tampering PASSED               [ 53%]
-test_security.py::test_csrf_required PASSED                              [ 61%]
-test_security.py::test_rate_limit PASSED                                 [ 69%]
-test_security.py::test_xss_escaped PASSED                                [ 76%]
-test_security.py::test_safe_error_and_headers PASSED                     [ 84%]
-test_security.py::test_registration_rate_limit PASSED                    [ 92%]
-test_security.py::test_audit_log PASSED                                  [100%]
+test_security.py::test_cookie_flags PASSED                               [ 14%]
+test_security.py::test_cookie_replay_after_logout PASSED                 [ 21%]
+test_security.py::test_customer_blocked_from_admin PASSED                [ 28%]
+test_security.py::test_order_ownership PASSED                            [ 35%]
+test_security.py::test_sql_injection_login PASSED                        [ 42%]
+test_security.py::test_price_and_quantity_tampering PASSED               [ 50%]
+test_security.py::test_csrf_required PASSED                              [ 57%]
+test_security.py::test_rate_limit PASSED                                 [ 64%]
+test_security.py::test_xss_escaped PASSED                                [ 71%]
+test_security.py::test_safe_error_and_headers PASSED                     [ 78%]
+test_security.py::test_registration_rate_limit PASSED                    [ 85%]
+test_security.py::test_audit_log PASSED                                  [ 92%]
+test_security.py::test_injection_text_stored_as_data PASSED              [100%]
 
-============================== 13 passed in 5.22s ==============================
+============================== 14 passed in 6.38s ==============================

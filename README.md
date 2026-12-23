@@ -5,7 +5,7 @@ Academic prototype with simulated checkout. Use fictional data only.
     python -m venv .venv
     source .venv/bin/activate        # Windows: .venv\Scripts\activate
     pip install -r requirements.txt
-    flask --app app init-db
+    flask --app app init-db      # creates the tables from models.py (SQLAlchemy)
     flask --app app create-admin admin@example.test
     flask --app app run
 
