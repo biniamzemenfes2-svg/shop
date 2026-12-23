@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block body %}<h1>Manage products</h1>
+{% extends "base.html" %}{% block body %}<h1>Manage products</h1><p><a href="/admin/audit">View audit log</a></p>
 {% for p in products %}<div class="row"><form method="post"><input type="hidden" name="csrf" value="{{ csrf() }}">
 <input type="hidden" name="id" value="{{ p.id }}"><input name="name" value="{{ p.name }}" aria-label="Name" maxlength="80">
 <input type="number" name="price" value="{{ p.price//100 }}" aria-label="Price in ETB" min="1"><button>Save</button></form>

@@ -1,0 +1,1 @@
+10 rapid registrations, status codes: [302, 302, 302, 302, 302, 302, 302, 302, 302, 302]

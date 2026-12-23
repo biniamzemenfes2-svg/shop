@@ -17,7 +17,7 @@ Set SECRET_KEY to keep sessions across restarts. Set HTTPS=1 when served over HT
 
 ## Known limitations (for Chapter 5)
 - Registration refuses an existing email, which reveals that the account exists.
-- Rate limiting is per IP address and email, so changing address bypasses it; registration is not limited.
+- Rate limiting is per IP address and email, so changing address bypasses it; registration is limited per IP address only.
 - The cart is stored in a signed cookie: the user can read it (no prices are trusted from it).
 - Local HTTP: the Secure cookie flag is off unless HTTPS=1.
-- No multi-factor login, password reset or audit log.
+- No multi-factor login or password reset. The audit log is not tamper-proof.
