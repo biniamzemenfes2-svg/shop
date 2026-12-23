@@ -1,5 +1,6 @@
 import re, pytest
 from app import app, init_db, db
+from core import User, Order, Audit, select
 from werkzeug.security import generate_password_hash
 PW = "Test-pass-12345"
 
@@ -9,7 +10,7 @@ def make(tmp_path):
     with app.app_context():
         init_db()
         for e, r in [("a@x.test", "customer"), ("b@x.test", "customer"), ("admin@x.test", "admin")]:
-            db().execute("INSERT INTO users(email,password,role) VALUES(?,?,?)", (e, generate_password_hash(PW), r))
+            db().add(User(email=e, password=generate_password_hash(PW), role=r))
         db().commit()
     def client(email=None):
         c = app.test_client()
@@ -25,11 +26,11 @@ def token(c):
 def post(c, url, **data):
     return c.post(url, data={"csrf": token(c), **data})
 
-def query(sql):
-    with app.app_context(): return db().execute(sql).fetchall()
+def query(model):
+    with app.app_context(): return db().scalars(select(model)).all()
 
 def test_passwords_hashed(make):
-    assert all(PW not in r["password"] and r["password"].startswith(("scrypt:", "pbkdf2:")) for r in query("SELECT * FROM users"))
+    assert all(PW not in r.password and r.password.startswith(("scrypt:", "pbkdf2:")) for r in query(User))
 
 def test_cookie_flags(make):
     h = make().get("/login").headers["Set-Cookie"]
@@ -60,7 +61,7 @@ def test_price_and_quantity_tampering(make):
     for bad in ["-5", "1000", "abc", "1.5"]:
         assert post(c, "/cart/1", qty=bad).status_code == 400
     post(c, "/cart/1", qty="2", price="1"); post(c, "/checkout", total="1")
-    assert query("SELECT total FROM orders")[0]["total"] == 90000
+    assert query(Order)[0].total == 90000
 
 def test_csrf_required(make):
     assert make("a@x.test").post("/cart/1", data={"qty": "1"}).status_code == 400
@@ -88,5 +89,11 @@ def test_registration_rate_limit(make):
 def test_audit_log(make):
     c = make("a@x.test"); c.get("/admin")
     assert c.get("/admin/audit").status_code == 403
-    events = {r["event"] for r in query("SELECT event FROM audit")}
+    events = {r.event for r in query(Audit)}
     assert {"login_ok", "access_denied"} <= events
+
+def test_injection_text_stored_as_data(make):
+    c = make(); evil = "x'); DROP TABLE users;--@a.test"
+    assert post(c, "/register", email=evil, password=PW).status_code == 302
+    emails = [u.email for u in query(User)]
+    assert evil.lower() in emails and len(emails) == 4
