@@ -79,3 +79,14 @@ def test_safe_error_and_headers(make):
     r = make().get("/nothing")
     assert r.status_code == 404 and b"Traceback" not in r.data
     assert "default-src 'self'" in r.headers["Content-Security-Policy"]
+
+def test_registration_rate_limit(make):
+    c = make()
+    codes = [post(c, "/register", email=f"n{i}@x.test", password=PW).status_code for i in range(6)]
+    assert codes == [302] * 5 + [429]
+
+def test_audit_log(make):
+    c = make("a@x.test"); c.get("/admin")
+    assert c.get("/admin/audit").status_code == 403
+    events = {r["event"] for r in query("SELECT event FROM audit")}
+    assert {"login_ok", "access_denied"} <= events

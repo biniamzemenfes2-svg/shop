@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1>Audit log</h1>
+{% for r in rows %}<div class="row"><span>{{ r.at }} UTC</span><b>{{ r.event }}</b><span>user {{ r.user_id or "-" }}</span><span>{{ r.detail }}</span></div>
+{% else %}<p>No events yet.</p>{% endfor %}{% endblock %}

@@ -1,19 +1,21 @@
 ============================= test session starts ==============================
-platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- /Users/mc/Downloads/shop/.venv/bin/python
-cachedir: .pytest_cache
-rootdir: /Users/mc/Downloads/shop
-collecting ... collected 11 items
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+rootdir: /home/claude/shop
+plugins: platformdirs-4.13.0
+collecting ... collected 13 items
 
-test_security.py::test_passwords_hashed PASSED                           [  9%]
-test_security.py::test_cookie_flags PASSED                               [ 18%]
-test_security.py::test_cookie_replay_after_logout PASSED                 [ 27%]
-test_security.py::test_customer_blocked_from_admin PASSED                [ 36%]
-test_security.py::test_order_ownership PASSED                            [ 45%]
-test_security.py::test_sql_injection_login PASSED                        [ 54%]
-test_security.py::test_price_and_quantity_tampering PASSED               [ 63%]
-test_security.py::test_csrf_required PASSED                              [ 72%]
-test_security.py::test_rate_limit PASSED                                 [ 81%]
-test_security.py::test_xss_escaped PASSED                                [ 90%]
-test_security.py::test_safe_error_and_headers PASSED                     [100%]
+test_security.py::test_passwords_hashed PASSED                           [  7%]
+test_security.py::test_cookie_flags PASSED                               [ 15%]
+test_security.py::test_cookie_replay_after_logout PASSED                 [ 23%]
+test_security.py::test_customer_blocked_from_admin PASSED                [ 30%]
+test_security.py::test_order_ownership PASSED                            [ 38%]
+test_security.py::test_sql_injection_login PASSED                        [ 46%]
+test_security.py::test_price_and_quantity_tampering PASSED               [ 53%]
+test_security.py::test_csrf_required PASSED                              [ 61%]
+test_security.py::test_rate_limit PASSED                                 [ 69%]
+test_security.py::test_xss_escaped PASSED                                [ 76%]
+test_security.py::test_safe_error_and_headers PASSED                     [ 84%]
+test_security.py::test_registration_rate_limit PASSED                    [ 92%]
+test_security.py::test_audit_log PASSED                                  [100%]
 
-============================== 11 passed in 5.94s ==============================
+============================== 13 passed in 5.22s ==============================
